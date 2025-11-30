@@ -1,70 +1,30 @@
 using UnityEngine;
+using VContainer;
 
-[RequireComponent(typeof(Rigidbody2D))]
 public class PlayerController : MonoBehaviour
 {
-    public float upForce = 8f;
-    public float maxVerticalSpeed = 6f;
-    public float gravityFallSpeed = -9f;
-    public Transform spriteRoot;
+    [Inject] private GameManager gm;
 
-    Rigidbody2D rb;
-    GameManager gm;
+    public float flapForce = 5f;
+    private Rigidbody2D rb;
 
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        gm = FindObjectOfType<GameManager>();
     }
 
-    void Start()
+    void Update()
     {
-        rb.gravityScale = 0f;
-    }
+        if (gm.IsGameOver) return;
 
-    void FixedUpdate()
-    {
-        if (gm == null || !gm.IsPlaying) return;
-
-        bool isHeld = Input.GetMouseButton(0);
-
-        if (isHeld)
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            Vector2 vel = rb.linearVelocity;
-            vel.y = Mathf.MoveTowards(vel.y, upForce, 40f * Time.fixedDeltaTime);
-            vel.y = Mathf.Clamp(vel.y, -maxVerticalSpeed, maxVerticalSpeed);
-            rb.linearVelocity = vel;
-        }
-        else
-        {
-            Vector2 vel = rb.linearVelocity;
-            vel.y += gravityFallSpeed * Time.fixedDeltaTime;
-            vel.y = Mathf.Clamp(vel.y, -maxVerticalSpeed, maxVerticalSpeed);
-            rb.linearVelocity = vel;
-        }
-
-        if (spriteRoot)
-        {
-            float angle = Mathf.Lerp(-30f, 30f, (rb.linearVelocity.y + maxVerticalSpeed) / (2f * maxVerticalSpeed));
-            spriteRoot.localRotation = Quaternion.Euler(0, 0, angle);
+            rb.linearVelocity = Vector2.up * flapForce;
         }
     }
 
-    void OnCollisionEnter2D(Collision2D collision)
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.collider.CompareTag("Obstacle"))
-            gm.PlayerDied();
-    }
-
-    void OnTriggerEnter2D(Collider2D other)
-    {
-        if (other.CompareTag("Coin"))
-        {
-            Coin coin = other.GetComponent<Coin>();
-        }
-        else if (other.CompareTag("Death"))
-        {
-            gm.PlayerDied();
-        }
+        gm.GameOver();
     }
 }

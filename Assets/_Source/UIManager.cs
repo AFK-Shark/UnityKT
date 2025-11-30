@@ -1,36 +1,33 @@
 using UnityEngine;
 using UnityEngine.UI;
+using VContainer;
 
 public class UIManager : MonoBehaviour
 {
+    [Inject] private GameManager gm;
+
     public Text scoreText;
     public GameObject gameOverPanel;
     public Text gameOverScoreText;
 
-    void Start()
-    {
-        if (gameOverPanel) gameOverPanel.SetActive(false);
-    }
-
     public void UpdateScore(int score)
     {
-        if (scoreText) scoreText.text = score.ToString();
+        scoreText.text = score.ToString();
     }
 
     public void ShowGameOver(int score)
     {
-        if (gameOverPanel) gameOverPanel.SetActive(true);
-        if (gameOverScoreText) gameOverScoreText.text = "Score: " + score.ToString();
+        gameOverPanel.SetActive(true);
+        gameOverScoreText.text = score.ToString();
     }
 
     public void OnRestartButton()
     {
-        FindObjectOfType<GameManager>()?.Restart();
+        gm.Restart();
     }
 
     public void OnStartButton()
     {
-        gameOverPanel?.SetActive(false);
-        FindObjectOfType<GameManager>()?.StartGame();
+        gm.StartGame();
     }
 }

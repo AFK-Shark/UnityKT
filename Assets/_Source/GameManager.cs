@@ -1,54 +1,37 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using VContainer;
 
 public class GameManager : MonoBehaviour
 {
-    public bool IsPlaying { get; private set; } = false;
-    public Transform playerSpawnPoint;
-    public GameObject playerPrefab;
-    public int score = 0;
+    public int Score { get; private set; }
+    public bool IsGameOver { get; private set; }
 
-    UIManager ui;
-
-    GameObject playerInstance;
-
-    void Awake()
-    {
-        ui = FindObjectOfType<UIManager>();
-        StartGame();
-    }
+    [Inject] private UIManager uiManager;
+    [Inject] private ObstacleSpawner obstacleSpawner;
 
     public void StartGame()
     {
-        var obstacles = GameObject.FindGameObjectsWithTag("Obstacle");
-        foreach (var o in obstacles) Destroy(o);
-        var coins = GameObject.FindGameObjectsWithTag("Coin");
-        foreach (var c in coins) Destroy(c);
-
-        score = 0;
-        ui?.UpdateScore(score);
-
-        if (playerInstance != null) Destroy(playerInstance);
-        if (playerPrefab != null && playerSpawnPoint != null)
-            playerInstance = Instantiate(playerPrefab, playerSpawnPoint.position, Quaternion.identity);
-
-        IsPlaying = true;
+        Score = 0;
+        IsGameOver = false;
+        obstacleSpawner.StartSpawning();
+        uiManager.UpdateScore(Score);
     }
 
-    public void PlayerDied()
+    public void AddScore(int amount)
     {
-        IsPlaying = false;
-        ui?.ShowGameOver(score);
+        Score += amount;
+        uiManager.UpdateScore(Score);
+    }    
+
+    public void GameOver()
+    {
+        IsGameOver = true;
+        obstacleSpawner.StopSpawning();
+        uiManager.ShowGameOver(Score);
     }
 
     public void Restart()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
-
-    public void AddScore(int val)
-    {
-        score += val;
-        ui?.UpdateScore(score);
+        UnityEngine.SceneManagement.SceneManager.LoadScene(0);
     }
 }

@@ -1,39 +1,32 @@
 using UnityEngine;
+using VContainer;
 
 public class ObstacleSpawner : MonoBehaviour
 {
     public GameObject obstaclePrefab;
-    public GameObject coinPrefab;
-    public float spawnInterval = 1.6f;
-    public float spawnX = 10f;
-    public float minY = -3f;
-    public float maxY = 3f;
+    public float spawnInterval = 2f;
+    private float timer;
+    private bool isSpawning;
 
-    float timer;
+    public void StartSpawning()
+    {
+        isSpawning = true;
+    }
+
+    public void StopSpawning()
+    {
+        isSpawning = false;
+    }
 
     void Update()
     {
-        if (FindObjectOfType<GameManager>() is GameManager gm && !gm.IsPlaying) return;
+        if (!isSpawning) return;
 
         timer += Time.deltaTime;
         if (timer >= spawnInterval)
         {
             timer = 0f;
-            Spawn();
-        }
-    }
-
-    void Spawn()
-    {
-        float y = Random.Range(minY, maxY);
-
-        Vector3 obstaclePos = new Vector3(spawnX, y, 0);
-        Instantiate(obstaclePrefab, obstaclePos, Quaternion.identity);
-
-        if (coinPrefab != null && Random.value < 0.5f)
-        {
-            Vector3 coinPos = obstaclePos + Vector3.up * Random.Range(-1f, 1f);
-            Instantiate(coinPrefab, coinPos, Quaternion.identity);
+            Instantiate(obstaclePrefab, transform.position, Quaternion.identity);
         }
     }
 }
